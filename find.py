@@ -64,12 +64,9 @@ def get_business_details(place_id: str) -> Optional[dict]:
     
     return None
 
-def find_all(latitude: float, longitude: float, radius: int, place_types: List[str] = None) -> List[str]:
+def find_all(latitude: float, longitude: float, radius: int, place_types: List[str] = ['establishment']) -> List[str]:
     seen_place_ids = set()
     details = []
-    # if no place types provided, search for any establishment
-    if place_types is None:
-        place_types = ['establishment']
 
     for place_type in place_types:
         print(f"Searching for: {place_type}")

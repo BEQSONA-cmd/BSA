@@ -11,7 +11,7 @@ def main():
     
     print(f"Searching for businesses within {radius}m of ({latitude}, {longitude})...")
     
-    details = find_all(latitude, longitude, radius, place_types)
+    details = find_all(latitude, longitude, radius)
     save_details_json(details, "details.json")
     
 
