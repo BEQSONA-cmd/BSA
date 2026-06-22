@@ -1,8 +1,9 @@
 import requests
 import time
 from typing import List, Optional
+from dotenv import dotenv_values
 
-api_key = "YOUR_GOOGLE_MAPS_API_KEY" 
+api_key = dotenv_values(".env").get("YOUR_GOOGLE_MAPS_API_KEY")
 
 def find_business_ids(latitude: float, longitude: float, radius: int, 
                      place_type: str = "business", max_results: int = 60) -> List[str]:
@@ -51,7 +52,7 @@ def get_business_details(place_id: str) -> Optional[dict]:
     details_url = "https://maps.googleapis.com/maps/api/place/details/json"
     params = {
         'place_id': place_id,
-        'fields': 'name,formatted_address,formatted_phone_number,website,rating,user_ratings_total,types,geometry',
+        'fields': 'name,formatted_address,formatted_phone_number,website,rating,user_ratings_total,types,geometry/location',
         'key': api_key
     }
     
@@ -60,7 +61,14 @@ def get_business_details(place_id: str) -> Optional[dict]:
     if response.status_code == 200:
         data = response.json()
         if data.get('status') == 'OK':
-            return data.get('result', {})
+            result = data.get('result', {})
+            location = result.get('geometry', {}).get('location', {})
+            if location:
+                result['geometry'] = {
+                    'lat': location.get('lat'),
+                    'lng': location.get('lng')
+                }
+            return result
     
     return None
 
