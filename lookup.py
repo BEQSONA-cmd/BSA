@@ -1,6 +1,6 @@
 import requests
 import time
-from typing import List, Optional
+from typing import List, Optional, Generator
 from dotenv import dotenv_values
 
 api_key = dotenv_values(".env").get("YOUR_GOOGLE_MAPS_API_KEY")
@@ -52,7 +52,7 @@ def get_business_details(place_id: str) -> Optional[dict]:
     details_url = "https://maps.googleapis.com/maps/api/place/details/json"
     params = {
         'place_id': place_id,
-        'fields': 'name,formatted_address,formatted_phone_number,website,rating,user_ratings_total,types,geometry/location',
+        'fields': 'name,formatted_address,formatted_phone_number,website,types,geometry/location',
         'key': api_key
     }
     
@@ -72,9 +72,8 @@ def get_business_details(place_id: str) -> Optional[dict]:
     
     return None
 
-def find_all(latitude: float, longitude: float, radius: int, place_types: List[str] = ['establishment']) -> List[str]:
+def find_all(latitude: float, longitude: float, radius: int, place_types: List[str] = ['establishment']) -> Generator:
     seen_place_ids = set()
-    details = []
 
     for place_type in place_types:
         print(f"Searching for: {place_type}")
@@ -83,11 +82,10 @@ def find_all(latitude: float, longitude: float, radius: int, place_types: List[s
         for place_id in ids:
             if place_id not in seen_place_ids:
                 business_details = get_business_details(place_id)
-                details.append(business_details)
+                yield business_details
                 seen_place_ids.add(place_id)
         
         # delay between different type searches to avoid rate limiting
         if place_type != place_types[-1]:
             time.sleep(1)
 
-    return details

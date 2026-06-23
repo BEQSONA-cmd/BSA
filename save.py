@@ -1,6 +1,13 @@
 import json
-from typing import List
 
-def save_details_json(details: List[dict], filename: str = "details.json"):
-    with open(filename, 'w', encoding='utf-8') as file:
-        json.dump(details, file, ensure_ascii=False, indent=2)
+def save_details_json(details: dict, filename: str = "details.json"):
+    try:
+        with open(filename, 'r') as f:
+            existing_data = json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        existing_data = []
+
+    existing_data.append(details)
+
+    with open(filename, 'w') as f:
+        json.dump(existing_data, f, indent=4)
